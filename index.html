@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculatrice Scientifique</title>
+    <title>Calculatrice Scientifique Pro</title>
     <style>
         * {
             box-sizing: border-box;
@@ -54,16 +54,25 @@
             border-radius: 10px;
             text-align: right;
             margin-bottom: 15px;
-            min-height: 85px;
+            min-height: 90px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
-        #history {
-            font-size: 0.85rem;
+        #history-box {
+            font-size: 0.8rem;
             color: #94a3b8;
+            max-height: 60px;
+            overflow-y: auto;
+            text-align: right;
             word-break: break-all;
-            min-height: 20px;
+            margin-bottom: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .history-item {
+            opacity: 0.7;
         }
         #result {
             font-size: 1.9rem;
@@ -109,11 +118,11 @@
 <div class="calculator">
     <div class="modes">
         <button id="degRadBtn" class="mode-btn active" onclick="toggleMode()">DEG</button>
-        <span style="color: #94a3b8; font-size: 0.75rem;">Calculatrice Pro</span>
+        <span style="color: #94a3b8; font-size: 0.75rem;">Calculatrice Pro + Historique</span>
     </div>
     
     <div class="display">
-        <div id="history"></div>
+        <div id="history-box"></div>
         <div id="result">0</div>
     </div>
 
@@ -146,7 +155,7 @@
         <button onclick="appendValue('1')">1</button>
         <button onclick="appendValue('2')">2</button>
         <button onclick="appendValue('3')">3</button>
-        <button class="operator" onclick="appendValue('PI')">π</button>
+        <button onclick="appendValue('PI')">π</button>
 
         <button onclick="appendValue('0')">0</button>
         <button onclick="appendValue('.')">.</button>
@@ -157,6 +166,7 @@
 <script>
     let currentInput = "";
     let isDeg = true;
+    let historyList = [];
 
     function toggleMode() {
         isDeg = !isDeg;
@@ -178,7 +188,6 @@
     function clearAll() {
         currentInput = "";
         document.getElementById("result").textContent = "0";
-        document.getElementById("history").textContent = "";
     }
 
     function deleteChar() {
@@ -186,10 +195,21 @@
         document.getElementById("result").textContent = currentInput || "0";
     }
 
+    function updateHistoryUI() {
+        const historyBox = document.getElementById("history-box");
+        historyBox.innerHTML = "";
+        historyList.slice(-3).forEach(item => { // Affiche les 3 derniers calculs
+            const div = document.createElement("div");
+            div.className = "history-item";
+            div.textContent = item;
+            historyBox.appendChild(div);
+        });
+    }
+
     function calculate() {
         try {
             let expression = currentInput;
-            document.getElementById("history").textContent = expression;
+            let rawExpression = expression;
 
             expression = expression.replace(/PI/g, Math.PI);
             expression = expression.replace(/\^/g, '**');
@@ -201,6 +221,10 @@
 
             let res = eval(expression);
             res = Math.round(res * 1e10) / 1e10;
+
+            // Ajout à l'historique
+            historyList.push(`${rawExpression} = ${res}`);
+            updateHistoryUI();
 
             document.getElementById("result").textContent = res;
             currentInput = res.toString();
