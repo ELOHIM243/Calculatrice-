@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculatrice Scientifique</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .calculator {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 360px;
+        }
+        .modes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .mode-btn {
+            background: #334155;
+            border: none;
+            color: #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .mode-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+        .display {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: right;
+            margin-bottom: 15px;
+            min-height: 85px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        #history {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            word-break: break-all;
+            min-height: 20px;
+        }
+        #result {
+            font-size: 1.9rem;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        button {
+            background: #334155;
+            color: #f8fafc;
+            border: none;
+            padding: 15px 0;
+            font-size: 1.05rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        button:active {
+            background: #475569;
+        }
+        button.operator {
+            background: #475569;
+            color: #38bdf8;
+        }
+        button.action {
+            background: #64748b;
+            font-weight: bold;
+        }
+        button.equals {
+            background: #3b82f6;
+            color: white;
+            grid-column: span 2;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="modes">
+        <button id="degRadBtn" class="mode-btn active" onclick="toggleMode()">DEG</button>
+        <span style="color: #94a3b8; font-size: 0.75rem;">Calculatrice Pro</span>
+    </div>
+    
+    <div class="display">
+        <div id="history"></div>
+        <div id="result">0</div>
+    </div>
+
+    <div class="buttons">
+        <button class="action" onclick="clearAll()">AC</button>
+        <button class="action" onclick="deleteChar()">DEL</button>
+        <button class="operator" onclick="appendValue('(')">(</button>
+        <button class="operator" onclick="appendValue(')')">)</button>
+
+        <button class="operator" onclick="appendFunc('sin(')">sin</button>
+        <button class="operator" onclick="appendFunc('cos(')">cos</button>
+        <button class="operator" onclick="appendFunc('tan(')">tan</button>
+        <button class="operator" onclick="appendValue('/')">÷</button>
+
+        <button class="operator" onclick="appendFunc('sqrt(')">√</button>
+        <button class="operator" onclick="appendValue('^')">x^y</button>
+        <button class="operator" onclick="appendFunc('log(')">log</button>
+        <button class="operator" onclick="appendValue('*')">×</button>
+
+        <button onclick="appendValue('7')">7</button>
+        <button onclick="appendValue('8')">8</button>
+        <button onclick="appendValue('9')">9</button>
+        <button class="operator" onclick="appendValue('-')">-</button>
+
+        <button onclick="appendValue('4')">4</button>
+        <button onclick="appendValue('5')">5</button>
+        <button onclick="appendValue('6')">6</button>
+        <button class="operator" onclick="appendValue('+')">+</button>
+
+        <button onclick="appendValue('1')">1</button>
+        <button onclick="appendValue('2')">2</button>
+        <button onclick="appendValue('3')">3</button>
+        <button class="operator" onclick="appendValue('PI')">π</button>
+
+        <button onclick="appendValue('0')">0</button>
+        <button onclick="appendValue('.')">.</button>
+        <button class="equals" onclick="calculate()">=</button>
+    </div>
+</div>
+
+<script>
+    let currentInput = "";
+    let isDeg = true;
+
+    function toggleMode() {
+        isDeg = !isDeg;
+        const btn = document.getElementById("degRadBtn");
+        btn.textContent = isDeg ? "DEG" : "RAD";
+        btn.classList.toggle("active");
+    }
+
+    function appendValue(val) {
+        currentInput += val;
+        document.getElementById("result").textContent = currentInput;
+    }
+
+    function appendFunc(func) {
+        currentInput += func;
+        document.getElementById("result").textContent = currentInput;
+    }
+
+    function clearAll() {
+        currentInput = "";
+        document.getElementById("result").textContent = "0";
+        document.getElementById("history").textContent = "";
+    }
+
+    function deleteChar() {
+        currentInput = currentInput.slice(0, -1);
+        document.getElementById("result").textContent = currentInput || "0";
+    }
+
+    function calculate() {
+        try {
+            let expression = currentInput;
+            document.getElementById("history").textContent = expression;
+
+            expression = expression.replace(/PI/g, Math.PI);
+            expression = expression.replace(/\^/g, '**');
+            expression = expression.replace(/sqrt\(/g, 'Math.sqrt(');
+            expression = expression.replace(/sin\(/g, isDeg ? 'Math.sin(Math.PI/180*' : 'Math.sin(');
+            expression = expression.replace(/cos\(/g, isDeg ? 'Math.cos(Math.PI/180*' : 'Math.cos(');
+            expression = expression.replace(/tan\(/g, isDeg ? 'Math.tan(Math.PI/180*' : 'Math.tan(');
+            expression = expression.replace(/log\(/g, 'Math.log10(');
+
+            let res = eval(expression);
+            res = Math.round(res * 1e10) / 1e10;
+
+            document.getElementById("result").textContent = res;
+            currentInput = res.toString();
+        } catch (error) {
+            document.getElementById("result").textContent = "Erreur";
+        }
+    }
+</script>
+
+</body>
+</html>
